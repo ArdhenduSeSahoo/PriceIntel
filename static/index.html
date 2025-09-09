@@ -82,7 +82,12 @@
     <div class="chat-container">
         <div class="chat-messages" id="chatMessages">
             <div class="message bot-message">
-                Welcome! I'm your food ordering assistant. You can ask me to show the menu, add items to your cart, view your cart, or confirm your order. How can I help you today?
+                Welcome! I'm your food ordering assistant. You can:
+                <br>• Ask me to show the menu
+                <br>• Add items to your cart
+                <br>• Schedule delivery for a specific date/time
+                <br>• View your cart or confirm your order
+                <br><br>Try saying something like "Show me the menu" or "I want to schedule delivery for tomorrow at 7 PM". How can I help you today?
             </div>
         </div>
         <div class="input-container">
@@ -108,13 +113,22 @@
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function updateCartInfo(cartItems, totalAmount) {
+        function updateCartInfo(cartItems, totalAmount, deliveryDate, deliveryTime) {
+            let cartHtml = '';
             if (cartItems.length === 0) {
-                cartInfo.innerHTML = '<strong>Cart:</strong> Empty | <strong>Total:</strong> $0.00';
+                cartHtml = '<strong>Cart:</strong> Empty | <strong>Total:</strong> $0.00';
             } else {
                 const itemsText = cartItems.map(item => `${item.name} ($${item.price.toFixed(2)})`).join(', ');
-                cartInfo.innerHTML = `<strong>Cart:</strong> ${itemsText} | <strong>Total:</strong> $${totalAmount.toFixed(2)}`;
+                cartHtml = `<strong>Cart:</strong> ${itemsText} | <strong>Total:</strong> $${totalAmount.toFixed(2)}`;
+                
+                if (deliveryDate) {
+                    cartHtml += `<br><strong>📅 Scheduled:</strong> ${deliveryDate}`;
+                    if (deliveryTime) {
+                        cartHtml += ` at ${deliveryTime}`;
+                    }
+                }
             }
+            cartInfo.innerHTML = cartHtml;
         }
 
         async function sendMessage() {
@@ -144,7 +158,7 @@
 
                 const data = await response.json();
                 addMessage(data.response);
-                updateCartInfo(data.cart_items, data.total_amount);
+                updateCartInfo(data.cart_items, data.total_amount, data.delivery_date, data.delivery_time);
             } catch (error) {
                 addMessage('Sorry, I encountered an error. Please try again.');
                 console.error('Error:', error);
